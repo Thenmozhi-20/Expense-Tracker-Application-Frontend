@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+--pink:#ec4899;
+--lightpink:#f9a8d4;
+--rose:#f472b6;
+--white:#fff;
+}
+
+/* BACKGROUND */
+body{
+font-family:'Outfit',sans-serif;
+color:white;
+min-height:100vh;
+overflow-x:hidden;
+}
+
+.bg{
+position:fixed;
+inset:0;
+background:
+radial-gradient(circle at 20% 30%, rgba(236,72,153,0.4), transparent 50%),
+radial-gradient(circle at 80% 70%, rgba(249,168,212,0.3), transparent 50%),
+linear-gradient(135deg,#1a0b13,#3b0a2a,#14070f);
+z-index:-2;
+}
+
+.grid{
+position:fixed;
+inset:0;
+background-image:
+linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+background-size:50px 50px;
+z-index:-1;
+}
+
+/* NAV */
+nav{
+display:flex;
+justify-content:space-between;
+padding:20px 40px;
+background:rgba(0,0,0,0.3);
+backdrop-filter:blur(10px);
+}
+
+/* HERO */
+.hero{
+text-align:center;
+margin-top:50px;
+}
+
+.hero h1{
+font-size:48px;
+font-family:'Cormorant Garamond',serif;
+}
+
+.hero span{
+background:linear-gradient(120deg,var(--lightpink),var(--pink));
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.hero p{
+opacity:0.7;
+margin-top:10px;
+}
+
+/* CONTAINER */
+.container{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:25px;
+padding:50px;
+max-width:900px;
+margin:auto;
+}
+
+/* CARD */
+.card{
+background:rgba(255,255,255,0.08);
+padding:25px;
+border-radius:20px;
+backdrop-filter:blur(15px);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+box-shadow:0 0 30px rgba(236,72,153,0.3);
+}
+
+/* INPUT */
+input{
+width:100%;
+padding:9px;
+margin:8px 0;
+border-radius:10px;
+border:none;
+background:rgba(255,255,255,0.9);
+color:#3b0a2a;
+}
+
+/* BUTTON */
+button{
+padding:9px;
+border:none;
+border-radius:10px;
+background:linear-gradient(135deg,var(--pink),var(--lightpink));
+color:white;
+cursor:pointer;
+width:100%;
+transition:0.3s;
+}
+
+button:hover{
+background:linear-gradient(135deg,var(--rose),var(--pink));
+}
+
+/* LIST */
+ul{list-style:none;}
+
+li{
+background:rgba(255,255,255,0.12);
+margin:8px 0;
+padding:10px;
+border-radius:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* DELETE */
+.delete{
+background:#ff4d6d;
+padding:3px 8px;
+border-radius:6px;
+border:none;
+color:white;
+cursor:pointer;
+}
+
+.delete:hover{
+background:#ff758f;
+}
+
+/* PARTICLES */
+.particle{
+position:absolute;
+border-radius:50%;
+opacity:0.6;
+animation:float 10s linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh);}
+100%{transform:translateY(-10vh);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="grid"></div>
+<div id="particles"></div>
+
+<nav>
+<div>💰 Expense Tracker</div>
+<div id="username"></div>
+</nav>
+
+<div class="hero">
+<h1>Track Your <span>Expenses</span></h1>
+<p>Smart way to manage your money</p>
+</div>
+
+<div class="container">
+
+<!-- ADD -->
+<div class="card">
+<h2>Add Expense</h2>
+<input id="title" placeholder="Title">
+<input id="amount" type="number" placeholder="Amount">
+<input id="category" placeholder="Category">
+<input id="date" type="date">
+<button onclick="addExpense()">Add Expense</button>
+</div>
+
+<!-- LIST -->
+<div class="card">
+<h2>All Expenses</h2>
+<ul id="list"></ul>
+</div>
+
+</div>
+
+<script>
+const API="http://localhost:8080/expenses";
+
+// show username
+document.getElementById("username").innerText = localStorage.getItem("userName");
+
+// ADD
+function addExpense(){
+let data={
+title:title.value,
+amount:amount.value,
+category:category.value,
+date:date.value,
+userId: localStorage.getItem("userId")
+};
+
+fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(data)
+}).then(()=>getExpenses());
+}
+
+// GET
+function getExpenses(){
+fetch(API)
+.then(r=>r.json())
+.then(d=>{
+list.innerHTML="";
+d.forEach(e=>{
+list.innerHTML+=`
+<li>
+${e.title} - ₹${e.amount}
+<button class="delete" onclick="del(${e.id})">X</button>
+</li>`;
+});
+});
+}
+
+// DELETE
+function del(id){
+fetch(API+"/"+id,{method:"DELETE"})
+.then(()=>getExpenses());
+}
+
+// PARTICLES
+for(let i=0;i<25;i++){
+let p=document.createElement("div");
+p.className="particle";
+p.style.width=p.style.height=Math.random()*5+"px";
+p.style.left=Math.random()*100+"%";
+p.style.background="#f9a8d4";
+p.style.animationDuration=(Math.random()*10+5)+"s";
+document.getElementById("particles").appendChild(p);
+}
+
+getExpenses();
+</script>
+
+</body>
+</html>
